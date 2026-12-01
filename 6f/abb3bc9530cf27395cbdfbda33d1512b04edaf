@@ -1,0 +1,22 @@
+sidebar.luau
+  s_306c1daa51d690::t_04538893ffa2ae 305,307,312,314-317
+  s_306c1daa51d690::t_6f09c4e34d8231 148-149,158-162,169-171,193,222,252,298,302-303,326,328-330,344
+README.md
+  s_306c1daa51d690::t_6e892765d39367 59-60,87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6fabb3bc9530cf27395cbdfbda33d1512b04edaf",
+  "prompts": {},
+  "sessions": {
+    "s_306c1daa51d690": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e18c7b9d8ffelIVOLIos4IdomN",
+        "model": "unknown"
+      },
+      "human_author": "Nick Hibberd <nhibberd@gmail.com>"
+    }
+  }
+}
