@@ -145,7 +145,8 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
             }),
         }
 
-        local function disclosure(key: string, name: string, depth: number, shown: boolean, glyph: string, color: Color?, help: string?): UiNode
+        local function disclosure(key: string, name: string, depth: number, shown: boolean, glyph: string, color: Color?, help: string?, active: boolean): UiNode
+            local textColor: Color = if active then "text-strong" else "text-weak"
             return ui.row({
                 key = key,
                 role = "button",
@@ -154,18 +155,20 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                 focusable = true,
                 w = "full",
                 minW = 0,
-                pl = depth * 12,
-                py = 4,
-                gap = 4,
+                pl = depth * 12 + 8,
+                pr = 8,
+                py = 6,
+                gap = 6,
+                radius = 6,
                 align = "center",
                 hover = "surface-hover",
                 onPress = view:Handler(function()
                     toggle(key, shown)
                 end),
             }, {
-                ui.icon(if shown then "chevron-down" else "chevron-right", { size = 12 }),
-                ui.icon(glyph, { size = 14, color = color }),
-                ui.text(name, { truncate = true, grow = 1, minW = 0 }),
+                ui.icon(if shown then "chevron-down" else "chevron-right", { size = 12, color = textColor }),
+                ui.icon(glyph, { size = 14, color = color or textColor }),
+                ui.text(name, { truncate = true, grow = 1, minW = 0, color = textColor }),
             })
         end
 
@@ -187,7 +190,7 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
         for _, server in Servers:List() do
             local serverKey = `explorer-server:{server.key}`
             local serverExpanded = isExpanded(serverKey, true)
-            table.insert(children, disclosure(serverKey, server.name, 0, serverExpanded, "server", nil, server.label))
+            table.insert(children, disclosure(serverKey, server.name, 0, serverExpanded, "server", nil, server.label, server.key == currentServer))
             if not serverExpanded then
                 continue
             end
@@ -216,7 +219,7 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                 local single = #group.checkouts == 1
                 local projectRow = {
                     ui.col({ grow = 1, shrink = true, minW = 0 }, {
-                        disclosure(projectKey, group.name, 1, projectExpanded, "box", ui.hex(group.checkouts[1].entry.color), group.directory),
+                        disclosure(projectKey, group.name, 1, projectExpanded, "box", ui.hex(group.checkouts[1].entry.color), group.directory, activeProject),
                     }),
                 }
                 if single then
@@ -246,7 +249,7 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                     if not single then
                         table.insert(children, ui.row({ w = "full", gap = 2, hoverGroup = true }, {
                             ui.col({ grow = 1, shrink = true, minW = 0 }, {
-                                disclosure(checkoutKey, entry.name, 2, checkoutExpanded, entry.icon, ui.hex(entry.color), entry.directory),
+                                disclosure(checkoutKey, entry.name, 2, checkoutExpanded, entry.icon, ui.hex(entry.color), entry.directory, server.key == currentServer and tree.directory(entry.directory) == currentDirectory),
                             }),
                             newSessionButton(entry, checkoutKey),
                         }))
@@ -292,20 +295,26 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                     for _, session in rows do
                         local key = `explorer-session:{server.key}:{session.id}`
                         local active = routed ~= nil and routed.serverId == server.key and routed.id == session.id
+                        local textColor: Color = if active then "text-strong" else "text-weak"
                         local marker = tree.marker(session, active)
                         local label = if marker == "needs-input" then "Needs input" elseif marker == "unread" then "Unread" else nil
                         local content = {
-                            ui.icon(if marker == "busy" then "loader" else "message-square", { size = 12 }),
-                            ui.text(session.title, { key = `{key}:title`, truncate = true, grow = 1, minW = 0 }),
+                            ui.icon(if marker == "busy" then "loader" else "message-square", { size = 12, color = textColor }),
+                            ui.text(session.title, { key = `{key}:title`, truncate = true, grow = 1, minW = 0, color = textColor }),
                         }
+                        local indicators: { UiNode } = {}
                         if label then
-                            table.insert(content, ui.col({ w = 16, minW = 16, align = "end" }, { ui.col({
+                            table.insert(indicators, ui.col({
                                 key = `{key}:{marker}`,
                                 w = 6, h = 6, minW = 6, minH = 6, radius = 3,
                                 fill = if marker == "needs-input" then "status-warning" else "text-strong",
                                 label = label, help = label,
-                            }, {}) }))
+                            }, {}))
                         end
+                        table.insert(content, ui.col({
+                            key = `{key}:status`,
+                            w = 20, minW = 20, maxW = 20, shrink = false, align = "end",
+                        }, indicators))
                         table.insert(children, ui.row({
                             key = key,
                             role = "button",
@@ -314,10 +323,11 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                             focusable = true,
                             w = "full",
                             minW = 0,
-                            pl = if single then 28 else 40,
+                            pl = if single then 36 else 48,
                             pr = 12,
-                            py = 4,
-                            gap = 4,
+                            py = 6,
+                            gap = 6,
+                            radius = 6,
                             align = "center",
                             hover = "surface-hover",
                             selected = active,
@@ -331,7 +341,7 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                     if pending or failed or #rows == 0 then
                         table.insert(children, ui.text(
                             if failed then "Sessions unavailable · Refresh to retry" elseif pending then "Loading sessions…" elseif #rows == 0 then "No sessions · use + to start one" else "",
-                            { color = "text-weak", wrap = true, pl = if single then 28 else 40 }
+                            { color = "text-weak", wrap = true, pl = if single then 36 else 48 }
                         ))
                     end
                     if cursor and not pending and not failed then

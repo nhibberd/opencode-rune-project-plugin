@@ -56,6 +56,8 @@ the plugin cannot hide or replace it.
 
 - Expand a server, project, or checkout to show its sessions.
 - Click a session to open it on its own server.
+- Rows have padded, rounded hover/selection backgrounds. Inactive labels are
+  muted; the selected session and active server/project/checkout labels are bright.
 - Hover or keyboard-focus a project or checkout to reveal **+** for a new draft.
 - Project **…** opens **Move up**, **Move down**, and **Remove from explorer**.
   The menu shows the exact project path so duplicate names can be distinguished.
@@ -82,6 +84,8 @@ Rune's known sessions, not every historical backend project.
 - **Load older sessions** fetches another page; **↻** refreshes projects and history.
 - Yellow dot: a permission or question needs input.
 - Text-colored dot: a completed session has not been viewed.
+- Every session reserves the same fixed-width status column, even without a dot.
+  Long titles truncate before it and cannot overlap the indicators.
 - Busy sessions use a loading icon. Opening a session uses Rune's normal viewed
   reporting to clear automatic unread state.
 
