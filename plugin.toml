@@ -1,0 +1,20 @@
+id = "checkout-entries"
+name = "Checkout entries"
+version = "0.3.0"
+contract = "1.15"
+description = "Independent checkout shortcuts with local names, colors, icons and sessions."
+
+[[stores]]
+name = "entries"
+
+[[stores]]
+name = "trial-initialized"
+
+[[stores]]
+name = "expanded"
+
+[[stores]]
+name = "hidden-projects"
+
+[[stores]]
+name = "project-order"
