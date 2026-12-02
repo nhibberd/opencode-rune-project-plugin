@@ -1,0 +1,41 @@
+plugin.toml
+  s_306c1daa51d690::t_4822e631f511b4 21-23
+session-menu.luau
+  s_306c1daa51d690::t_678bca3a9c67e6 1-8,11,38-42,44-47,52-75,77-80,82
+  s_306c1daa51d690::t_4822e631f511b4 9-10,12-18,24-37,43,48-51,76,81
+  s_306c1daa51d690::t_6f9d2f0162a362 19-23
+sidebar.luau
+  s_306c1daa51d690::t_678bca3a9c67e6 4,21-22,342-344
+  s_306c1daa51d690::t_4822e631f511b4 20,23-27,289-293,307,348-349
+test.py
+  s_306c1daa51d690::t_4ddcdaf5c9a23d 20,26
+README.md
+  s_306c1daa51d690::t_4ddcdaf5c9a23d 61-62,136-137
+  s_306c1daa51d690::t_678bca3a9c67e6 59-60,121-123
+  s_306c1daa51d690::t_4822e631f511b4 63-65,90-92,96,104-105
+tree.luau
+  s_306c1daa51d690::t_4822e631f511b4 71,78
+session-menu.spec.luau
+  s_306c1daa51d690::t_e92604d75dc9d8 20,65
+  s_306c1daa51d690::t_0dd9120f6853df 80
+  s_306c1daa51d690::t_4ddcdaf5c9a23d 1-15,17-19,21-23,25-52,62-64,66-67,69-71,84-100
+  s_306c1daa51d690::t_4822e631f511b4 16,24,53-61,68,72-79,81-83
+tree.spec.luau
+  s_306c1daa51d690::t_4822e631f511b4 99-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9cf8057039a55bdf87a4d27d4577fbb8e577813",
+  "prompts": {},
+  "sessions": {
+    "s_306c1daa51d690": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_e18c7b9d8ffelIVOLIos4IdomN",
+        "model": "unknown"
+      },
+      "human_author": "Nick Hibberd <nhibberd@gmail.com>"
+    }
+  }
+}
