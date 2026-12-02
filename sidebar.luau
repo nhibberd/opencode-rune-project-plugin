@@ -1,6 +1,7 @@
 --!strict
 local ui = require("@opencode/ui")
 local tree = require("./tree")
+local attachSessionMenu = require("./session-menu")
 
 return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (tree.Entry) -> ())
     local Store = ctx:GetService("Store")
@@ -16,6 +17,14 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
     local refresh = Store:Memory("sidebar-refresh", 0)
     local hidden: StoreValue<{ [string]: { [string]: string } }> = Store:Value("hidden-projects", {})
     local order: StoreValue<{ [string]: { string } }> = Store:Value("project-order", {})
+    local sessionMenu, clearUnread, isUnread = attachSessionMenu(ctx, function()
+        refresh:Set(refresh:Get() + 1)
+    end)
+    Sessions.RoutedChanged:Connect(function(session)
+        if session then
+            clearUnread(session.serverId, session.id)
+        end
+    end)
 
     ctx:AddCommand({
         id = "restore-project",
@@ -277,12 +286,11 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                         local fetched
                         fetched, cursor = tree.sessionPage(resource.json, server.key, entry.directory)
                         for _, session in fetched do
-                            if not seen[session.id] then
-                                local knownSession = knownById[session.id]
-                                if knownSession then
-                                    session.busy = knownSession.busy
-                                    session.status = knownSession.status
-                                end
+                            local knownSession = knownById[session.id]
+                            -- shortcut: Rune cannot hydrate unknown session metadata; remove this filter when its open API supports it.
+                            if knownSession and not seen[session.id] then
+                                session.busy = knownSession.busy
+                                session.status = knownSession.status
                                 table.insert(rows, session)
                                 seen[session.id] = session
                             end
@@ -296,7 +304,7 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                         local key = `explorer-session:{server.key}:{session.id}`
                         local active = routed ~= nil and routed.serverId == server.key and routed.id == session.id
                         local textColor: Color = if active then "text-strong" else "text-weak"
-                        local marker = tree.marker(session, active)
+                        local marker = tree.marker(session, active, isUnread(server.key, session.id))
                         local label = if marker == "needs-input" then "Needs input" elseif marker == "unread" then "Unread" else nil
                         local content = {
                             ui.icon(if marker == "busy" then "loader" else "message-square", { size = 12, color = textColor }),
@@ -331,9 +339,14 @@ return function(ctx: WindowContext, entries: StoreValue<{ tree.Entry }>, open: (
                             align = "center",
                             hover = "surface-hover",
                             selected = active,
+                            onContextMenu = view:Handler(function(event)
+                                sessionMenu(session, event)
+                            end),
                             onPress = view:Handler(function()
                                 if not Tabs:Open({ server = server.key, sessionId = session.id }) then
                                     Toast:Error("Session server is unavailable", entry.directory)
+                                else
+                                    clearUnread(server.key, session.id)
                                 end
                             end),
                         }, content))

@@ -17,12 +17,13 @@ def main():
         root = Path(temporary)
         plugin = root / "plugin"
         plugin.mkdir()
-        for name in ["plugin.toml", "tree.luau", "tree.spec.luau"]:
+        for name in ["plugin.toml", "tree.luau", "tree.spec.luau", "session-menu.luau", "session-menu.spec.luau"]:
             shutil.copyfile(source / name, plugin / name)
         (plugin / "init.luau").write_text('''--!strict
 local plugin = require("@opencode/plugin")
 local ui = require("@opencode/ui")
 require("@self/tree.spec")()
+require("@self/session-menu.spec")()
 return plugin.defineWindow(function(ctx)
     ctx:AddSlot({ id = "tests", at = "home.main", render = function()
         return ui.text("Project explorer assertions passed")

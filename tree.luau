@@ -68,14 +68,14 @@ function tree.sortSessions(sessions: { SessionRow })
     end)
 end
 
-function tree.marker(session: SessionRow, active: boolean): string?
+function tree.marker(session: SessionRow, active: boolean, manualUnread: boolean?): string?
     if session.status == "waiting-permission" or session.status == "waiting-question" then
         return "needs-input"
     end
     if session.busy or session.status == "busy" then
         return "busy"
     end
-    if not active and session.idle and (session.viewed == nil or session.idle > session.viewed) then
+    if manualUnread or (not active and session.idle and (session.viewed == nil or session.idle > session.viewed)) then
         return "unread"
     end
     return nil

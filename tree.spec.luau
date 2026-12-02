@@ -96,6 +96,11 @@ return function()
     marked.busy = false
     marked.idle = nil
     assert(tree.marker(marked, false) == nil, "An unfinished session is not unread")
+    assert(tree.marker(marked, true, true) == "unread", "Manual unread can mark the current session until opened again")
+    marked.busy = true
+    assert(tree.marker(marked, false, true) == "busy", "Manual unread does not hide busy status")
+    marked.status = "waiting-question"
+    assert(tree.marker(marked, false, true) == "needs-input", "Manual unread does not hide requests for input")
     local timestamps = tree.sessionPage({ data = {
         { id = "watermarks", location = { directory = "/factory" }, time = { idle = 15, viewed = 14 } },
     } }, "local", "/factory")

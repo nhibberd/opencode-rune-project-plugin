@@ -56,6 +56,13 @@ the plugin cannot hide or replace it.
 
 - Expand a server, project, or checkout to show its sessions.
 - Click a session to open it on its own server.
+- Right-click a session to **Archive session** or **Delete session…**.
+  Delete asks for confirmation and permanently deletes that session and its
+  child sessions. Archive preserves history and can be undone through the server's
+  normal archive controls.
+- Right-click **Mark unread** to save an explorer-only unread dot. It survives
+  restarts and clears when you open that session, including through native tabs.
+  It does not change Rune's native unread state or send a server request.
 - Rows have padded, rounded hover/selection backgrounds. Inactive labels are
   muted; the selected session and active server/project/checkout labels are bright.
 - Hover or keyboard-focus a project or checkout to reveal **+** for a new draft.
@@ -80,10 +87,13 @@ Rune's known sessions, not every historical backend project.
 ### Session history and dots
 
 - Only non-archived, top-level sessions for the exact checkout directory appear.
+- Sessions must also be known to Rune's native session list. Older backend-only
+  history stays hidden to avoid Rune opening it with an unnamed tab; nothing is
+  deleted or archived. This is not a mirror of the other desktop app's list.
 - History is loaded in pages of 50, newest first, with no age cutoff.
 - **Load older sessions** fetches another page; **↻** refreshes projects and history.
 - Yellow dot: a permission or question needs input.
-- Text-colored dot: a completed session has not been viewed.
+- Text-colored dot: a completed session has not been viewed, or you marked it unread.
 - Every session reserves the same fixed-width status column, even without a dot.
   Long titles truncate before it and cannot overlap the indicators.
 - Busy sessions use a loading icon. Opening a session uses Rune's normal viewed
@@ -91,7 +101,8 @@ Rune's known sessions, not every historical backend project.
 
 ## Limits
 
-- Rune's client-local manual **Mark unread** flag is not exposed to plugins.
+- Rune's client-local manual unread flag is not exposed to plugins; the explorer
+  saves its own marks separately.
 - The explorer has a 420-point scroll limit because Rune does not give plugin
   sections a share of the remaining sidebar height.
 - Project removal and ordering affect the explorer, not Rune's native lists.
@@ -107,8 +118,9 @@ Rune's plugin store in its local GUI profile. They are not written into the
 repository. Server requests use Rune's existing connections.
 
 The plugin reads project and session metadata and opens drafts or existing
-sessions. It does not send prompts, delete sessions, archive history, change
-backend project identity, or move checkout files.
+sessions. Session context-menu actions can archive or permanently delete history
+on that session's server. It does not send prompts, change backend project
+identity, or move checkout files.
 
 ## Tests
 
@@ -121,7 +133,8 @@ python3 test.py /path/to/opencode-desktop
 This runs grouping, custom ordering, removal/restoration filtering, server
 separation, non-archived history parsing, and unread-status assertions inside
 Rune's native Luau runtime. It uses a temporary GUI profile, no live backend,
-and sends no prompts.
+and sends no prompts. Archive/delete checks use mocked requests and cover
+confirmation, cancellation, server targeting, and failures.
 
 The installed development copy was also checked with `luau-lsp` and native
 scripted live tests for session routing, saved expansion, hover controls, and
